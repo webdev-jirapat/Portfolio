@@ -3,237 +3,278 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Portfolio | หน้าแรก</title>
-    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <title>My Portfolio | หน้าแรก (Ultimate)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
     
     <style>
-        /* ================= 1. ตั้งค่าสีตามธีม Dark Mode (อิงจากภาพ Talent) ================= */
+        /* ================= 1. THEME & VARIABLES ================= */
         :root {
-            --bg-color: #06090f;        /* พื้นหลังสีดำอมน้ำเงินเข้มมาก */
-            --nav-bg: #11151c;          /* สีพื้นหลังของแคปซูลเมนู */
-            --nav-border: #1e2430;      /* สีขอบเมนู */
-            --card-bg: #11151c;         /* สีพื้นหลังการ์ดประวัติ */
-            --text-main: #ffffff;       /* สีข้อความหลัก (ขาว) */
-            --text-muted: #8b949e;      /* สีข้อความรอง (เทา) */
-            --accent-green: #00d084;    /* สีเขียวสะท้อนแสงตามภาพเป๊ะๆ */
+            --bg-color: #030508;        
+            --nav-bg: rgba(17, 21, 28, 0.85); /* ทำให้แคปซูลเข้มขึ้นเหมือนในภาพ */
+            --nav-border: rgba(30, 36, 48, 0.8);      
+            --card-bg: rgba(17, 21, 28, 0.6);         
+            --text-main: #ffffff;       
+            --text-muted: #8b949e;      
+            --accent-green: #00d084;    
+            --accent-glow: rgba(0, 208, 132, 0.6); /* เพิ่มความสว่างของแสงออร่า */
         }
 
+        /* ================= 2. GLOBAL SETTINGS ================= */
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            font-family: 'Kanit', sans-serif;
+            cursor: none; /* ซ่อนเมาส์ปกติเพื่อใช้ Custom Cursor */
         }
 
         body {
             background-color: var(--bg-color);
             color: var(--text-main);
+            font-family: 'Kanit', sans-serif;
             overflow-x: hidden;
-            /* เพิ่มแสงออร่าสีเขียวจางๆ ตรงกลางด้านบน เหมือนในภาพ */
-            background-image: radial-gradient(circle at 50% 0%, rgba(0, 208, 132, 0.08) 0%, transparent 50%);
-            background-repeat: no-repeat;
             min-height: 100vh;
         }
 
-        /* ================= 2. แถบเมนูลอยตัวแบบแคปซูล (Pill Navbar) ================= */
-        .navbar-container {
-            display: flex;
-            justify-content: center;
-            padding-top: 30px;
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-color); }
+        ::-webkit-scrollbar-thumb { background: #1e2430; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--accent-green); }
+
+        /* ================= 3. CUSTOM CURSOR ================= */
+        .cursor-dot, .cursor-outline {
             position: fixed;
-            width: 100%;
-            top: 0;
-            z-index: 1000;
+            top: 0; left: 0;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            z-index: 9999;
+            pointer-events: none;
+        }
+        .cursor-dot {
+            width: 6px; height: 6px;
+            background-color: var(--accent-green);
+            box-shadow: 0 0 10px var(--accent-green);
+        }
+        .cursor-outline {
+            width: 40px; height: 40px;
+            border: 1px solid rgba(0, 208, 132, 0.5);
+            transition: width 0.2s, height 0.2s, background-color 0.2s, border-color 0.2s;
+        }
+
+        /* ================= 4. ANIMATED BACKGROUND (CANVAS) ================= */
+        #bg-canvas {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100vw; height: 100vh;
+            z-index: -2;
+            opacity: 0.4;
+        }
+        .ambient-glow {
+            position: fixed;
+            top: 0; left: 50%;
+            width: 100vw; height: 100vh;
+            transform: translateX(-50%);
+            background: radial-gradient(circle at 50% 10%, rgba(0, 208, 132, 0.08) 0%, transparent 60%);
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* ================= 5. NAVBAR (ปรับปรุงตามภาพ) ================= */
+        .navbar-container {
+            display: flex; justify-content: center;
+            padding-top: 30px; position: fixed;
+            width: 100%; top: 0; z-index: 1000;
+            animation: slideDown 1s cubic-bezier(0.16, 1, 0.3, 1);
         }
 
         .navbar {
             background-color: var(--nav-bg);
-            border: 1px solid var(--nav-border);
-            border-radius: 50px; /* ทำให้เป็นรูปแคปซูล */
-            padding: 10px 40px;
-            display: flex;
-            gap: 30px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 50px;
+            padding: 14px 45px;
+            display: flex; gap: 40px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.6);
         }
 
         .nav-link {
             color: var(--text-muted);
             text-decoration: none;
-            font-size: 0.95rem;
-            font-weight: 500;
-            padding: 8px 5px;
-            position: relative;
+            font-size: 0.95rem; 
+            font-weight: 600; /* ทำให้ตัวหนังสือหนาขึ้น */
+            position: relative; 
+            padding: 5px 0;
             transition: color 0.3s ease;
+            letter-spacing: 0.5px;
         }
 
-        .nav-link:hover {
-            color: var(--text-main);
+        /* ลูกเล่นเวลาเอาเมาส์ชี้เมนูที่ยังไม่ได้เลือก */
+        .nav-link::before {
+            content: ''; position: absolute;
+            bottom: -6px; left: 50%; transform: translateX(-50%) scaleX(0);
+            width: 20px; height: 3px;
+            background-color: rgba(0, 208, 132, 0.4);
+            border-radius: 5px;
+            transition: transform 0.3s ease;
         }
+        .nav-link:hover::before { transform: translateX(-50%) scaleX(1); }
+        .nav-link:hover { color: rgba(255,255,255,0.9); }
 
-        /* สถานะหน้าปัจจุบัน (Active) */
-        .nav-link.active {
-            color: var(--text-main);
-        }
-
-        /* ขีดเส้นใต้สีเขียวสั้นๆ ตรงกลาง */
+        /* สถานะเมนูที่กำลังใช้งาน (Active) */
+        .nav-link.active { color: var(--text-main); font-weight: 700; }
+        .nav-link.active::before { display: none; } /* ซ่อนเส้น hover ถ้าเป็นเส้น active อยู่แล้ว */
         .nav-link.active::after {
-            content: '';
-            position: absolute;
-            bottom: 0;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 20px;
-            height: 3px;
+            content: ''; position: absolute;
+            bottom: -6px; left: 50%; transform: translateX(-50%);
+            width: 22px; height: 3px;
             background-color: var(--accent-green);
-            border-radius: 2px;
-            box-shadow: 0 0 10px var(--accent-green); /* เพิ่มเรืองแสงนิดๆ */
+            border-radius: 5px;
+            box-shadow: 0 0 12px var(--accent-green); /* เรืองแสงสีเขียว */
         }
 
-        /* ================= 3. ส่วนหัวเรื่อง (Header) ================= */
+        /* ================= 6. HEADER ================= */
         header {
-            margin-top: 150px;
-            text-align: center;
-            animation: fadeIn 1s ease-out;
+            margin-top: 160px; text-align: center;
+            animation: fadeIn 1.5s ease-out;
+            position: relative; z-index: 10;
         }
 
         header h1 {
-            font-size: 3.5rem;
-            font-weight: 800;
-            letter-spacing: 1px;
+            font-size: 4rem; font-weight: 800;
+            letter-spacing: -1px; text-shadow: 0 10px 30px rgba(0,0,0,0.5);
         }
+        header h1 span { color: var(--accent-green); text-shadow: 0 0 20px var(--accent-glow); }
 
-        /* ไฮไลท์คำว่า Profile เป็นสีเขียว */
-        header h1 span {
+        .typewriter-container { height: 30px; margin-top: 15px; }
+        .typewriter-text {
             color: var(--accent-green);
+            font-family: 'Fira Code', monospace; 
+            font-size: 1.2rem;
+            border-right: 2px solid var(--accent-green);
+            padding-right: 5px;
+            animation: blinkCursor 0.7s infinite normal;
         }
 
-        header p {
-            color: var(--text-muted);
-            font-size: 1.1rem;
-            margin-top: 10px;
-        }
-
-        /* ================= 4. การ์ดประวัติส่วนตัว (Profile Card) ================= */
+        /* ================= 7. PROFILE CARD ================= */
         .container {
-            max-width: 900px;
-            margin: 50px auto 100px;
-            padding: 0 20px;
-            animation: slideUp 1s ease-out;
+            max-width: 950px; margin: 60px auto 100px;
+            padding: 0 20px; perspective: 1000px; 
+            z-index: 10; position: relative;
         }
 
         .profile-card {
             background-color: var(--card-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
             border: 1px solid var(--nav-border);
-            border-radius: 20px;
-            padding: 40px;
-            display: flex;
-            gap: 50px;
-            align-items: center;
-            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
-            transition: border-color 0.3s ease;
+            border-radius: 24px; padding: 50px;
+            display: flex; gap: 60px; align-items: center;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.5), inset 0 0 0 1px rgba(255,255,255,0.05);
+            transform-style: preserve-3d;
+            transition: transform 0.1s ease, border-color 0.4s ease;
+            animation: slideUpFade 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            opacity: 0; transform: translateY(50px);
         }
 
-        .profile-card:hover {
-            border-color: rgba(0, 208, 132, 0.3); /* โฮเวอร์แล้วขอบเรืองแสงสีเขียวนิดๆ */
-        }
+        .profile-card:hover { border-color: rgba(0, 208, 132, 0.4); }
 
-        /* รูปภาพด้านซ้าย */
         .profile-img-wrapper {
-            width: 280px;
-            height: 350px;
-            flex-shrink: 0;
-            border-radius: 15px;
-            overflow: hidden;
-            position: relative;
+            width: 300px; height: 380px; flex-shrink: 0;
+            border-radius: 18px; overflow: hidden;
+            position: relative; transform: translateZ(50px); 
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+            border: 2px solid rgba(255,255,255,0.05);
         }
 
         .profile-img-wrapper img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            transition: transform 0.5s ease;
+            width: 100%; height: 100%; object-fit: cover;
+            transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+            filter: grayscale(20%) contrast(110%);
         }
-
         .profile-card:hover .profile-img-wrapper img {
-            transform: scale(1.05);
+            transform: scale(1.08); filter: grayscale(0%) contrast(110%);
         }
 
-        /* ข้อมูลด้านขวา */
-        .profile-info {
-            flex: 1;
+        .profile-info { flex: 1; transform: translateZ(30px); }
+
+        .glitch-name {
+            font-size: 2.5rem; font-weight: 700;
+            margin-bottom: 25px; color: var(--text-main);
+            position: relative; display: inline-block;
+        }
+        .glitch-name::before, .glitch-name::after {
+            content: attr(data-text); position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--card-bg);
+        }
+        .glitch-name::before {
+            left: 2px; text-shadow: -1px 0 red;
+            clip: rect(24px, 550px, 90px, 0); animation: glitch-anim 3s infinite linear alternate-reverse;
+            z-index: -1;
+        }
+        .glitch-name::after {
+            left: -2px; text-shadow: -1px 0 blue;
+            clip: rect(85px, 550px, 140px, 0); animation: glitch-anim 2.5s infinite linear alternate-reverse;
+            z-index: -2;
         }
 
-        .profile-info h2 {
-            font-size: 2rem;
-            margin-bottom: 25px;
-            color: var(--text-main);
-            border-bottom: 1px solid var(--nav-border);
-            padding-bottom: 15px;
-        }
-
-        .info-list {
-            list-style: none;
-        }
-
+        .info-list { list-style: none; border-top: 1px solid var(--nav-border); padding-top: 25px; }
         .info-list li {
-            font-size: 1.1rem;
-            margin-bottom: 15px;
-            display: flex;
-            align-items: center;
+            font-size: 1.15rem; margin-bottom: 18px; display: flex; align-items: center;
+            padding: 10px 15px; border-radius: 8px; transition: background 0.3s ease, transform 0.3s ease;
         }
-
+        /* กำหนดให้ li ในรายการประวัติสามารถกดเล่นเสียงได้ด้วย */
+        .info-list li.interactive-item:hover { 
+            background: rgba(255,255,255,0.03); 
+            transform: translateX(10px); 
+        }
         .info-list span.label {
-            color: var(--text-muted);
-            width: 140px;
-            display: inline-block;
-            font-weight: 500;
+            color: var(--accent-green); width: 150px; display: inline-block;
+            font-weight: 600; font-family: 'Fira Code', monospace; font-size: 0.9rem; letter-spacing: 1px;
+        }
+        .info-list span.value { color: var(--text-main); font-weight: 400; }
+
+        /* ================= 8. ANIMATIONS ================= */
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideDown { from { opacity: 0; transform: translateY(-50px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideUpFade { to { opacity: 1; transform: translateY(0); } }
+        @keyframes blinkCursor { 50% { border-color: transparent; } }
+        @keyframes glitch-anim {
+            0% { clip: rect(10px, 9999px, 44px, 0); }
+            20% { clip: rect(80px, 9999px, 92px, 0); }
+            40% { clip: rect(30px, 9999px, 12px, 0); }
+            60% { clip: rect(98px, 9999px, 51px, 0); }
+            80% { clip: rect(12px, 9999px, 88px, 0); }
+            100% { clip: rect(54px, 9999px, 23px, 0); }
         }
 
-        .info-list span.value {
-            color: var(--text-main);
-            font-weight: 400;
+        /* ================= 9. RESPONSIVE ================= */
+        @media (max-width: 900px) {
+            .profile-card { flex-direction: column; padding: 40px 20px; text-align: center; gap: 30px; }
+            .profile-img-wrapper { width: 100%; max-width: 300px; height: 380px; margin: 0 auto; }
+            .info-list li { flex-direction: column; align-items: center; text-align: center; gap: 8px; }
+            .info-list span.label { width: auto; }
+            .glitch-name { font-size: 2rem; }
         }
-
-        /* ================= Animations ================= */
-        @keyframes fadeIn {
-            from { opacity: 0; }
-            to { opacity: 1; }
-        }
-        @keyframes slideUp {
-            from { opacity: 0; transform: translateY(40px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        /* ================= Responsive มือถือ ================= */
-        @media (max-width: 768px) {
+        @media (max-width: 480px) {
+            header h1 { font-size: 2.8rem; }
             .navbar { padding: 10px 20px; gap: 15px; }
-            .nav-link { font-size: 0.85rem; }
-            header h1 { font-size: 2.5rem; }
-            
-            .profile-card {
-                flex-direction: column;
-                padding: 30px 20px;
-                text-align: left;
-                gap: 30px;
-            }
-            .profile-img-wrapper {
-                width: 100%;
-                max-width: 300px;
-                height: auto;
-                aspect-ratio: 3/4;
-                margin: 0 auto;
-            }
-            .info-list span.label { width: 100px; }
-            .info-list li { align-items: flex-start; flex-direction: column; gap: 5px; margin-bottom: 20px; }
-            .info-list span.value { color: var(--accent-green); } /* ให้ค่าเด่นขึ้นบนมือถือ */
+            .nav-link { font-size: 0.8rem; }
         }
     </style>
 </head>
 <body>
 
+    <canvas id="bg-canvas"></canvas>
+    <div class="ambient-glow"></div>
+
+    <div class="cursor-dot" id="cursor-dot"></div>
+    <div class="cursor-outline" id="cursor-outline"></div>
+
     <div class="navbar-container">
         <nav class="navbar">
-            <a href="index.html" class="nav-link active">หน้าแรก</a>
+            <a href="index.html" class="nav-link active">About Me</a>
             <a href="talent.html" class="nav-link">Talent</a>
             <a href="activity.html" class="nav-link">Activity</a>
             <a href="homework.html" class="nav-link">HomeWork</a>
@@ -242,38 +283,40 @@
 
     <header>
         <h1>My <span>Profile</span></h1>
-        <p>Personal history and background</p>
+        <div class="typewriter-container">
+            <span class="typewriter-text" id="typewriter"></span>
+        </div>
     </header>
 
     <main class="container">
-        <div class="profile-card">
+        <div class="profile-card" id="tilt-card">
             
             <div class="profile-img-wrapper">
-                <img src="55.PNG" alt="Profile Picture">
+                <img src="IMG_3428[1].PNG" alt="Profile Picture" onerror="this.src='https://via.placeholder.com/300x380/11151c/00d084?text=Jirapat'">
             </div>
 
             <div class="profile-info">
-                <h2>Jirapt Phothisng</h2>
+                <h2 class="glitch-name" data-text="Jirapat Phothisng">Jirapat Phothisng</h2>
                 <ul class="info-list">
-                    <li>
-                        <span class="label">Nick-name</span>
+                    <li class="interactive-item">
+                        <span class="label">> Nick-name:</span>
                         <span class="value">Film</span>
                     </li>
-                    <li>
-                        <span class="label">Faculty</span>
-                        <span class="value">Information to technology</span>
+                    <li class="interactive-item">
+                        <span class="label">> Faculty:</span>
+                        <span class="value">Information Technology</span>
                     </li>
-                    <li>
-                        <span class="label">Department</span>
-                        <span class="value">Computer science</span>
+                    <li class="interactive-item">
+                        <span class="label">> Department:</span>
+                        <span class="value">Computer Science</span>
                     </li>
-                    <li>
-                        <span class="label">Position</span>
-                        <span class="value">Undergraduate student</span>
+                    <li class="interactive-item">
+                        <span class="label">> Position:</span>
+                        <span class="value">Undergraduate Student</span>
                     </li>
-                    <li>
-                        <span class="label">Birthday</span>
-                        <span class="value"> 19 June 2005</span>
+                    <li class="interactive-item">
+                        <span class="label">> Birthday:</span>
+                        <span class="value">19 June 2005</span>
                     </li>
                 </ul>
             </div>
@@ -281,5 +324,223 @@
         </div>
     </main>
 
+    <script>
+        // --- 1. Audio System (ระบบเสียงสำหรับ "ทุกจุดที่กดได้") ---
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        
+        function playTone(frequency, type, duration, vol) {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const oscillator = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            
+            oscillator.type = type; 
+            oscillator.frequency.setValueAtTime(frequency, audioCtx.currentTime);
+            
+            gainNode.gain.setValueAtTime(vol, audioCtx.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            
+            oscillator.start();
+            oscillator.stop(audioCtx.currentTime + duration);
+        }
+
+        function playHoverSound() { playTone(600, 'sine', 0.1, 0.03); } 
+        function playClickSound() { playTone(1200, 'square', 0.15, 0.08); playTone(800, 'sine', 0.2, 0.08); }
+
+        // ดักจับทุกลิงก์ ปุ่ม และรายการที่ตอบโต้ได้ ให้มีเสียงทั้งหมด
+        const interactiveElements = document.querySelectorAll('a, button, .interactive-item');
+        interactiveElements.forEach(el => {
+            el.addEventListener('mouseenter', playHoverSound);
+            el.addEventListener('click', playClickSound);
+        });
+
+        // --- 2. Custom Cursor Logic ---
+        const cursorDot = document.getElementById("cursor-dot");
+        const cursorOutline = document.getElementById("cursor-outline");
+        
+        window.addEventListener("mousemove", (e) => {
+            const posX = e.clientX; const posY = e.clientY;
+            cursorDot.style.left = `${posX}px`; cursorDot.style.top = `${posY}px`;
+            cursorOutline.animate({ left: `${posX}px`, top: `${posY}px` }, { duration: 150, fill: "forwards" });
+        });
+
+        // ให้เมาส์เรืองแสงขยายใหญ่ขึ้นเมื่อชี้โดนจุดที่กดได้
+        interactiveElements.forEach(el => {
+            el.addEventListener('mouseenter', () => {
+                cursorOutline.style.width = '60px'; 
+                cursorOutline.style.height = '60px';
+                cursorOutline.style.backgroundColor = 'rgba(0, 208, 132, 0.1)';
+                cursorOutline.style.borderColor = 'rgba(0, 208, 132, 0.8)';
+            });
+            el.addEventListener('mouseleave', () => {
+                cursorOutline.style.width = '40px'; 
+                cursorOutline.style.height = '40px';
+                cursorOutline.style.backgroundColor = 'transparent';
+                cursorOutline.style.borderColor = 'rgba(0, 208, 132, 0.5)';
+            });
+        });
+
+        // --- 3. 3D Tilt Effect ---
+        const card = document.getElementById('tilt-card');
+        card.addEventListener('mousemove', (e) => {
+            const rect = card.getBoundingClientRect();
+            const x = e.clientX - rect.left; 
+            const y = e.clientY - rect.top;  
+            
+            const centerX = rect.width / 2;
+            const centerY = rect.height / 2;
+            const rotateX = ((y - centerY) / centerY) * -10;
+            const rotateY = ((x - centerX) / centerX) * 10;
+            
+            card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`;
+        });
+
+        card.addEventListener('mouseleave', () => {
+            card.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)`;
+            card.style.transition = 'transform 0.5s cubic-bezier(0.16, 1, 0.3, 1)';
+        });
+        card.addEventListener('mouseenter', () => { card.style.transition = 'none'; });
+
+        // --- 4. Typewriter Effect ---
+        const phrases = [
+            "Computer Science Student.",
+            "Passionate about Coding.",
+            "Welcome to my Space.",
+            "console.log('Hello World!');"
+        ];
+        let phraseIndex = 0; let letterIndex = 0;
+        let currentText = ''; let isDeleting = false;
+        const typeElement = document.getElementById('typewriter');
+
+        function type() {
+            const fullText = phrases[phraseIndex];
+            
+            if (isDeleting) {
+                currentText = fullText.substring(0, letterIndex - 1);
+                letterIndex--;
+            } else {
+                currentText = fullText.substring(0, letterIndex + 1);
+                letterIndex++;
+            }
+            
+            typeElement.textContent = currentText;
+            
+            let typeSpeed = 100; 
+            if (isDeleting) typeSpeed /= 2; 
+            
+            if (!isDeleting && currentText === fullText) {
+                typeSpeed = 2000; 
+                isDeleting = true;
+            } else if (isDeleting && currentText === '') {
+                isDeleting = false;
+                phraseIndex = (phraseIndex + 1) % phrases.length;
+                typeSpeed = 500; 
+            }
+            setTimeout(type, typeSpeed);
+        }
+        document.addEventListener("DOMContentLoaded", () => { setTimeout(type, 1000); });
+
+        // --- 5. Interactive Particle Background (Canvas) ---
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        let particlesArray;
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        let mouse = { x: null, y: null, radius: 150 }
+        window.addEventListener('mousemove', function(event) {
+            mouse.x = event.x; mouse.y = event.y;
+        });
+        window.addEventListener('mouseout', function() {
+            mouse.x = undefined; mouse.y = undefined;
+        });
+
+        class Particle {
+            constructor(x, y, directionX, directionY, size, color) {
+                this.x = x; this.y = y;
+                this.directionX = directionX; this.directionY = directionY;
+                this.size = size; this.color = color;
+            }
+            draw() {
+                ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2, false);
+                ctx.fillStyle = '#00d084'; ctx.fill();
+            }
+            update() {
+                if (this.x > canvas.width || this.x < 0) this.directionX = -this.directionX;
+                if (this.y > canvas.height || this.y < 0) this.directionY = -this.directionY;
+                this.x += this.directionX; this.y += this.directionY;
+                this.draw();
+            }
+        }
+
+        function initParticles() {
+            particlesArray = [];
+            let numberOfParticles = (canvas.height * canvas.width) / 9000;
+            for (let i = 0; i < numberOfParticles; i++) {
+                let size = (Math.random() * 2) + 1;
+                let x = (Math.random() * ((innerWidth - size * 2) - (size * 2)) + size * 2);
+                let y = (Math.random() * ((innerHeight - size * 2) - (size * 2)) + size * 2);
+                let directionX = (Math.random() * 1) - 0.5;
+                let directionY = (Math.random() * 1) - 0.5;
+                let color = '#00d084';
+                particlesArray.push(new Particle(x, y, directionX, directionY, size, color));
+            }
+        }
+
+        function connectParticles() {
+            let opacityValue = 1;
+            for (let a = 0; a < particlesArray.length; a++) {
+                for (let b = a; b < particlesArray.length; b++) {
+                    let distance = ((particlesArray[a].x - particlesArray[b].x) * (particlesArray[a].x - particlesArray[b].x)) 
+                                 + ((particlesArray[a].y - particlesArray[b].y) * (particlesArray[a].y - particlesArray[b].y));
+                    
+                    if (distance < (canvas.width / 7) * (canvas.height / 7)) {
+                        opacityValue = 1 - (distance / 20000);
+                        ctx.strokeStyle = 'rgba(0, 208, 132,' + opacityValue + ')';
+                        ctx.lineWidth = 1;
+                        ctx.beginPath();
+                        ctx.moveTo(particlesArray[a].x, particlesArray[a].y);
+                        ctx.lineTo(particlesArray[b].x, particlesArray[b].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+            
+            if(mouse.x != undefined) {
+                for (let i = 0; i < particlesArray.length; i++) {
+                    let distanceToMouse = Math.sqrt(Math.pow(particlesArray[i].x - mouse.x, 2) + Math.pow(particlesArray[i].y - mouse.y, 2));
+                    if(distanceToMouse < mouse.radius) {
+                        ctx.strokeStyle = `rgba(0, 208, 132, ${1 - distanceToMouse/mouse.radius})`;
+                        ctx.lineWidth = 2;
+                        ctx.beginPath();
+                        ctx.moveTo(particlesArray[i].x, particlesArray[i].y);
+                        ctx.lineTo(mouse.x, mouse.y);
+                        ctx.stroke();
+                    }
+                }
+            }
+        }
+
+        function animateParticles() {
+            requestAnimationFrame(animateParticles);
+            ctx.clearRect(0, 0, innerWidth, innerHeight);
+            for (let i = 0; i < particlesArray.length; i++) {
+                particlesArray[i].update();
+            }
+            connectParticles();
+        }
+
+        window.addEventListener('resize', function() {
+            canvas.width = innerWidth; canvas.height = innerHeight;
+            initParticles();
+        });
+
+        initParticles();
+        animateParticles();
+
+    </script>
 </body>
 </html>

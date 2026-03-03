@@ -4,90 +4,137 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>My Portfolio | Talent</title>
-    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    
     <style>
-        /* GLOBAL STYLES */
-        :root { --bg-main: #050505; --box-bg: rgba(20, 20, 20, 0.4); --box-border: rgba(255, 255, 255, 0.08); --text-primary: #ffffff; --text-secondary: #a1a1aa; --accent-glow: #10b981; }
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Kanit', sans-serif; cursor: none; }
-        body { background-color: var(--bg-main); color: var(--text-primary); min-height: 100vh; overflow-x: hidden; }
-        ::-webkit-scrollbar { width: 8px; } ::-webkit-scrollbar-thumb { background: var(--accent-glow); border-radius: 4px; }
-        .cursor-dot { width: 8px; height: 8px; background-color: var(--accent-glow); border-radius: 50%; position: fixed; transform: translate(-50%, -50%); z-index: 9999; pointer-events: none; }
-        .cursor-outline { width: 40px; height: 40px; border: 2px solid rgba(16, 185, 129, 0.5); border-radius: 50%; position: fixed; transform: translate(-50%, -50%); z-index: 9998; pointer-events: none; transition: width 0.2s, height 0.2s, background-color 0.2s; }
-        .aura-bg { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: -1; background: radial-gradient(circle at 15% 50%, rgba(16, 185, 129, 0.15), transparent 25%), radial-gradient(circle at 85% 30%, rgba(59, 130, 246, 0.15), transparent 25%); filter: blur(60px); animation: auraMove 10s infinite alternate; }
-        @keyframes auraMove { 0% { transform: scale(1); } 100% { transform: scale(1.1) translate(20px, -20px); } }
-        nav { position: fixed; top: 30px; left: 50%; transform: translateX(-50%); background: rgba(15, 15, 15, 0.6); backdrop-filter: blur(15px); padding: 12px 30px; border-radius: 50px; border: 1px solid var(--box-border); display: flex; gap: 30px; z-index: 1000; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
-        nav a { color: var(--text-secondary); text-decoration: none; font-size: 1rem; font-weight: 500; transition: 0.3s; position: relative; padding: 5px 10px; }
-        nav a:hover, nav a.active { color: var(--text-primary); }
-        nav a.active::after { content: ''; position: absolute; bottom: -5px; left: 50%; transform: translateX(-50%); width: 20px; height: 4px; background-color: var(--accent-glow); border-radius: 10px; box-shadow: 0 0 10px var(--accent-glow); }
-        .page-content { animation: fadeInScale 1s cubic-bezier(0.16, 1, 0.3, 1) forwards; opacity: 0; transform: translateY(30px); }
+        /* ================= 1. THEME & VARIABLES ================= */
+        :root {
+            --bg-color: #030508;        
+            --nav-bg: rgba(17, 21, 28, 0.85); 
+            --nav-border: rgba(30, 36, 48, 0.8);      
+            --card-bg: rgba(17, 21, 28, 0.6);         
+            --text-main: #ffffff;       
+            --text-muted: #8b949e;      
+            --accent-green: #00d084;    
+            --accent-glow: rgba(0, 208, 132, 0.6); 
+        }
+
+        /* ================= 2. GLOBAL SETTINGS ================= */
+        * { margin: 0; padding: 0; box-sizing: border-box; cursor: none; }
+        body { background-color: var(--bg-color); color: var(--text-main); font-family: 'Kanit', sans-serif; overflow-x: hidden; min-height: 100vh; }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-color); }
+        ::-webkit-scrollbar-thumb { background: #1e2430; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--accent-green); }
+
+        /* ================= 3. CUSTOM CURSOR ================= */
+        .cursor-dot, .cursor-outline { position: fixed; top: 0; left: 0; transform: translate(-50%, -50%); border-radius: 50%; z-index: 9999; pointer-events: none; }
+        .cursor-dot { width: 6px; height: 6px; background-color: var(--accent-green); box-shadow: 0 0 10px var(--accent-green); }
+        .cursor-outline { width: 40px; height: 40px; border: 1px solid rgba(0, 208, 132, 0.5); transition: width 0.2s, height 0.2s, background-color 0.2s, border-color 0.2s; }
+
+        /* ================= 4. ANIMATED BACKGROUND (CANVAS) ================= */
+        #bg-canvas { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: -2; opacity: 0.4; }
+        .ambient-glow { position: fixed; top: 0; left: 50%; width: 100vw; height: 100vh; transform: translateX(-50%); background: radial-gradient(circle at 50% 10%, rgba(0, 208, 132, 0.08) 0%, transparent 60%); z-index: -1; pointer-events: none; }
+
+        /* ================= 5. NAVBAR ================= */
+        .navbar-container { display: flex; justify-content: center; padding-top: 30px; position: fixed; width: 100%; top: 0; z-index: 1000; animation: slideDown 1s cubic-bezier(0.16, 1, 0.3, 1); }
+        .navbar { background-color: var(--nav-bg); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,0.05); border-radius: 50px; padding: 14px 45px; display: flex; gap: 40px; box-shadow: 0 15px 40px rgba(0,0,0,0.6); }
+        .nav-link { color: var(--text-muted); text-decoration: none; font-size: 0.95rem; font-weight: 600; position: relative; padding: 5px 0; transition: color 0.3s ease; letter-spacing: 0.5px; }
+        .nav-link::before { content: ''; position: absolute; bottom: -6px; left: 50%; transform: translateX(-50%) scaleX(0); width: 20px; height: 3px; background-color: rgba(0, 208, 132, 0.4); border-radius: 5px; transition: transform 0.3s ease; }
+        .nav-link:hover::before { transform: translateX(-50%) scaleX(1); }
+        .nav-link:hover { color: rgba(255,255,255,0.9); }
+        .nav-link.active { color: var(--text-main); font-weight: 700; }
+        .nav-link.active::before { display: none; }
+        .nav-link.active::after { content: ''; position: absolute; bottom: -6px; left: 50%; transform: translateX(-50%); width: 22px; height: 3px; background-color: var(--accent-green); border-radius: 5px; box-shadow: 0 0 12px var(--accent-green); }
+
+        /* ================= 6. HEADER & TYPEWRITER ================= */
+        .page-content { animation: fadeInScale 1s cubic-bezier(0.16, 1, 0.3, 1) forwards; opacity: 0; transform: translateY(30px); position: relative; z-index: 10;}
         @keyframes fadeInScale { to { opacity: 1; transform: translateY(0); } }
+        header { margin-top: 150px; text-align: center; padding: 20px; }
+        header h1 { font-size: 4rem; font-weight: 800; letter-spacing: -1px; text-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        header h1 span { color: var(--accent-green); text-shadow: 0 0 20px var(--accent-glow); }
+        
+        .typewriter-container { height: 30px; margin-top: 15px; }
+        .typewriter-text { color: var(--accent-green); font-family: 'Fira Code', monospace; font-size: 1.2rem; border-right: 2px solid var(--accent-green); padding-right: 5px; animation: blinkCursor 0.7s infinite normal; }
+        @keyframes blinkCursor { 50% { border-color: transparent; } }
 
-        /* TALENT GRID & CARDS */
-        header { margin-top: 130px; text-align: center; padding: 20px; }
-        header h1 { font-size: 3.5rem; font-weight: 800; letter-spacing: 2px; }
-        header h1 span { color: var(--accent-glow); text-shadow: 0 0 20px rgba(16,185,129,0.4); }
-        header p { color: var(--text-secondary); font-size: 1.2rem; margin-top: 10px; }
+        /* ================= 7. TALENT GRID & CARDS ================= */
+        .talent-grid { max-width: 1200px; margin: 30px auto 100px; padding: 0 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 30px; perspective: 1000px; }
+        .talent-card { background: var(--card-bg); backdrop-filter: blur(16px); border: 1px solid var(--nav-border); border-radius: 20px; overflow: hidden; transform-style: preserve-3d; transition: border-color 0.4s, box-shadow 0.4s; box-shadow: 0 15px 30px rgba(0,0,0,0.4); }
+        .talent-card:hover { border-color: rgba(0, 208, 132, 0.5); box-shadow: 0 20px 40px rgba(0,0,0,0.6); }
+        .card-img { width: 100%; height: 220px; overflow: hidden; border-bottom: 1px solid rgba(255,255,255,0.05); }
+        .card-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1), filter 0.5s; filter: grayscale(40%) contrast(110%); }
+        .talent-card:hover .card-img img { transform: scale(1.08); filter: grayscale(0%) contrast(110%); }
+        .card-body { padding: 25px; transform: translateZ(30px); }
+        .card-body h3 { font-size: 1.6rem; margin-bottom: 10px; color: var(--text-main); }
+        .card-body p { color: var(--text-muted); font-size: 0.95rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.5; }
+        .read-more { margin-top: 15px; display: inline-block; color: var(--accent-green); font-family: 'Fira Code', monospace; font-size: 0.9rem; letter-spacing: 1px; transition: 0.3s; }
+        .talent-card:hover .read-more { text-shadow: 0 0 10px var(--accent-glow); transform: translateX(5px); }
 
-        .talent-grid { max-width: 1200px; margin: 50px auto; padding: 0 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 30px; }
-        .talent-card { background: var(--box-bg); backdrop-filter: blur(16px); border: 1px solid var(--box-border); border-radius: 20px; overflow: hidden; transform-style: preserve-3d; transition: border-color 0.3s; }
-        .talent-card:hover { border-color: rgba(16, 185, 129, 0.5); }
-        .card-img { width: 100%; height: 220px; overflow: hidden; }
-        .card-img img { width: 100%; height: 100%; object-fit: cover; transition: 0.5s; filter: grayscale(30%); }
-        .talent-card:hover .card-img img { transform: scale(1.1); filter: grayscale(0%); }
-        .card-body { padding: 25px; }
-        .card-body h3 { font-size: 1.5rem; margin-bottom: 10px; }
-        .card-body p { color: var(--text-secondary); font-size: 0.95rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-        .read-more { margin-top: 15px; display: inline-block; color: var(--accent-glow); font-weight: 600; font-size: 0.9rem; letter-spacing: 1px; }
-
-        /* MODAL POPUP */
-        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); backdrop-filter: blur(8px); display: flex; justify-content: center; align-items: center; z-index: 2000; opacity: 0; visibility: hidden; transition: 0.4s; }
+        /* ================= 8. MODAL POPUP ================= */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); backdrop-filter: blur(10px); display: flex; justify-content: center; align-items: center; z-index: 2000; opacity: 0; visibility: hidden; transition: 0.4s; }
         .modal-overlay.active { opacity: 1; visibility: visible; }
-        .modal-box { background: rgba(20,20,20,0.8); border: 1px solid var(--accent-glow); border-radius: 24px; width: 90%; max-width: 800px; overflow: hidden; transform: scale(0.8) translateY(50px); transition: 0.5s cubic-bezier(0.16, 1, 0.3, 1); box-shadow: 0 20px 60px rgba(16,185,129,0.2); position: relative;}
+        .modal-box { background: var(--card-bg); border: 1px solid var(--accent-green); border-radius: 24px; width: 90%; max-width: 800px; overflow: hidden; transform: scale(0.8) translateY(50px); transition: 0.5s cubic-bezier(0.16, 1, 0.3, 1); box-shadow: 0 20px 60px rgba(0, 208, 132, 0.15); position: relative; }
         .modal-overlay.active .modal-box { transform: scale(1) translateY(0); }
-        .close-btn { position: absolute; top: 15px; right: 20px; font-size: 2rem; color: #fff; z-index: 10; width: 40px; height: 40px; border-radius: 50%; background: rgba(0,0,0,0.5); display: flex; justify-content: center; align-items: center; transition: 0.3s; }
-        .close-btn:hover { color: var(--accent-glow); transform: rotate(90deg); }
-        .modal-img { width: 100%; height: 350px; object-fit: cover; border-bottom: 1px solid var(--box-border); }
+        .close-btn { position: absolute; top: 15px; right: 20px; font-size: 2rem; color: #fff; z-index: 10; width: 40px; height: 40px; border-radius: 50%; background: rgba(0,0,0,0.6); display: flex; justify-content: center; align-items: center; transition: 0.3s; border: 1px solid rgba(255,255,255,0.1); }
+        .close-btn:hover { color: var(--accent-green); transform: rotate(90deg); border-color: var(--accent-green); }
+        .modal-img { width: 100%; height: 350px; object-fit: cover; border-bottom: 1px solid var(--nav-border); }
         .modal-content { padding: 40px; }
-        .modal-content h2 { font-size: 2.2rem; color: var(--accent-glow); margin-bottom: 15px; }
-        .modal-content p { font-size: 1.1rem; color: var(--text-secondary); line-height: 1.8; }
+        .modal-content h2 { font-size: 2.2rem; color: var(--accent-green); margin-bottom: 15px; }
+        .modal-content p { font-size: 1.1rem; color: var(--text-muted); line-height: 1.8; }
+
+        @keyframes slideDown { from { opacity: 0; transform: translateY(-50px); } to { opacity: 1; transform: translateY(0); } }
+        
+        @media (max-width: 768px) {
+            header h1 { font-size: 2.8rem; }
+            .navbar { padding: 10px 20px; gap: 15px; }
+            .nav-link { font-size: 0.8rem; }
+            .modal-content { padding: 25px; }
+            .modal-img { height: 250px; }
+        }
     </style>
 </head>
 <body>
+
+    <canvas id="bg-canvas"></canvas>
+    <div class="ambient-glow"></div>
+
     <div class="cursor-dot" id="cursor-dot"></div>
     <div class="cursor-outline" id="cursor-outline"></div>
-    <div class="aura-bg"></div>
 
-    <nav>
-        <a href="index.html">หน้าแรก</a>
-        <a href="talent.html" class="active">Talent</a>
-        <a href="activity.html">Activity</a>
-        <a href="homework.html">HomeWork</a>
-    </nav>
+    <div class="navbar-container">
+        <nav class="navbar">
+            <a href="index.html" class="nav-link interactive-item">About Me</a>
+            <a href="talent.html" class="nav-link active interactive-item">Talent</a>
+            <a href="activity.html" class="nav-link interactive-item">Activity</a>
+            <a href="homework.html" class="nav-link interactive-item">HomeWork</a>
+        </nav>
+    </div>
 
     <div class="page-content">
         <header>
             <h1>My <span>Talents</span></h1>
-            <p>"I can play many sports, such as football and basketball."</p>
+            <div class="typewriter-container">
+                <span class="typewriter-text" id="typewriter"></span>
+            </div>
         </header>
 
         <div class="talent-grid">
-            <div class="talent-card tilt-card hover-target" data-title="Football Player" data-img="S__4055045.jpg" data-desc="เล่นดนตรีเป็นงานอดิเรก มีทักษะเบื้องต้นในการเล่นเครื่องดนตรีและรวมวงกับเพื่อน">
-                <div class="card-img"><img src="S__4055045.jpg" alt="Football"></div>
+            <div class="talent-card tilt-card interactive-item" data-title="Musical" data-img="S__4055045.jpg" data-desc="Playing music as a hobby; having basic skills in playing an instrument and forming a band with friends.">
+                <div class="card-img"><img src="S__4055045.jpg" alt="Musical"></div>
                 <div class="card-body">
-                    <h3>Musical </h3>
-                    <p>เล่นดนตรีเป็นงานอดิเรก มีทักษะเบื้องต้นในการเล่นเครื่องดนตรีและรวมวงกับเพื่อน...</p>
-                    <span class="read-more">อ่านรายละเอียด ➔</span>
+                    <h3>Musical</h3>
+                    <p>Playing music as a hobby; possessing basic skills in playing an instrument and forming a band with friends...</p>
+                    <span class="read-more">Read More ></span>
                 </div>
             </div>
 
-            
-            
-            <div class="talent-card tilt-card hover-target" data-title="Coding & IT" data-img="S__4055046.jpg" data-desc="ด้วยความที่ศึกษาในคณะ IT สาขาวิทยาการคอมพิวเตอร์ ผมมีความสนใจในการพัฒนาซอฟต์แวร์และเว็บไซต์ สามารถเขียนโค้ดและเรียนรู้เทคโนโลยีใหม่ๆ ได้อย่างรวดเร็ว">
+            <div class="talent-card tilt-card interactive-item" data-title="Coding & IT" data-img="S__4055046.jpg" data-desc="Having studied IT, specifically Computer Science, I am interested in software and website development. I can write code and learn new technologies quickly.">
                 <div class="card-img"><img src="S__4055046.jpg" alt="Coding"></div>
                 <div class="card-body">
                     <h3>Coding & Tech</h3>
-                    <p>สนใจในการพัฒนาซอฟต์แวร์และเว็บไซต์ สามารถเขียนโค้ดและเรียนรู้ได้เร็ว...</p>
-                    <span class="read-more">อ่านรายละเอียด ➔</span>
+                    <p>Interested in software and web development. Can code and learns quickly...</p>
+                    <span class="read-more">Read More ></span>
                 </div>
             </div>
         </div>
@@ -95,7 +142,7 @@
 
     <div class="modal-overlay" id="myModal">
         <div class="modal-box">
-            <span class="close-btn hover-target" id="closeBtn">&times;</span>
+            <span class="close-btn interactive-item" id="closeBtn">&times;</span>
             <img src="" alt="Talent" class="modal-img" id="modalImg">
             <div class="modal-content">
                 <h2 id="modalTitle">Title</h2>
@@ -105,28 +152,76 @@
     </div>
 
     <script>
-        // Cursor
-        const cursorDot = document.getElementById("cursor-dot"), cursorOutline = document.getElementById("cursor-outline");
-        window.addEventListener("mousemove", (e) => {
-            cursorDot.style.left = `${e.clientX}px`; cursorDot.style.top = `${e.clientY}px`;
-            cursorOutline.animate({ left: `${e.clientX}px`, top: `${e.clientY}px` }, { duration: 500, fill: "forwards" });
-        });
-        document.querySelectorAll('a, .hover-target, .tilt-card').forEach(el => {
-            el.addEventListener('mouseenter', () => { cursorOutline.style.width = '60px'; cursorOutline.style.height = '60px'; cursorOutline.style.backgroundColor = 'rgba(16, 185, 129, 0.1)'; });
-            el.addEventListener('mouseleave', () => { cursorOutline.style.width = '40px'; cursorOutline.style.height = '40px'; cursorOutline.style.backgroundColor = 'transparent'; });
+        // --- 1. Audio System ---
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        
+        function playTone(frequency, type, duration, vol) {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const oscillator = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            
+            oscillator.type = type; 
+            oscillator.frequency.setValueAtTime(frequency, audioCtx.currentTime);
+            
+            gainNode.gain.setValueAtTime(vol, audioCtx.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            
+            oscillator.start();
+            oscillator.stop(audioCtx.currentTime + duration);
+        }
+
+        function playHoverSound() { playTone(600, 'sine', 0.1, 0.03); } 
+        function playClickSound() { playTone(1200, 'square', 0.15, 0.08); playTone(800, 'sine', 0.2, 0.08); }
+
+        // ผูกเสียงกับคลาส interactive-item ทั้งหมด
+        const interactiveElements = document.querySelectorAll('a, button, .interactive-item');
+        interactiveElements.forEach(el => {
+            el.addEventListener('mouseenter', playHoverSound);
+            el.addEventListener('click', playClickSound);
         });
 
-        // 3D Tilt
+        // --- 2. Custom Cursor Logic ---
+        const cursorDot = document.getElementById("cursor-dot");
+        const cursorOutline = document.getElementById("cursor-outline");
+        
+        window.addEventListener("mousemove", (e) => {
+            const posX = e.clientX; const posY = e.clientY;
+            cursorDot.style.left = `${posX}px`; cursorDot.style.top = `${posY}px`;
+            cursorOutline.animate({ left: `${posX}px`, top: `${posY}px` }, { duration: 150, fill: "forwards" });
+        });
+
+        interactiveElements.forEach(el => {
+            el.addEventListener('mouseenter', () => {
+                cursorOutline.style.width = '60px'; 
+                cursorOutline.style.height = '60px';
+                cursorOutline.style.backgroundColor = 'rgba(0, 208, 132, 0.1)';
+                cursorOutline.style.borderColor = 'rgba(0, 208, 132, 0.8)';
+            });
+            el.addEventListener('mouseleave', () => {
+                cursorOutline.style.width = '40px'; 
+                cursorOutline.style.height = '40px';
+                cursorOutline.style.backgroundColor = 'transparent';
+                cursorOutline.style.borderColor = 'rgba(0, 208, 132, 0.5)';
+            });
+        });
+
+        // --- 3. 3D Tilt Effect ---
         document.querySelectorAll('.tilt-card').forEach(card => {
             card.addEventListener('mousemove', e => {
                 const rect = card.getBoundingClientRect(), x = e.clientX - rect.left, y = e.clientY - rect.top;
-                card.style.transform = `perspective(1000px) rotateX(${((y - rect.height / 2) / (rect.height / 2)) * -10}deg) rotateY(${((x - rect.width / 2) / (rect.width / 2)) * 10}deg) scale3d(1.02, 1.02, 1.02)`;
+                card.style.transform = `perspective(1000px) rotateX(${((y - rect.height / 2) / (rect.height / 2)) * -8}deg) rotateY(${((x - rect.width / 2) / (rect.width / 2)) * 8}deg) scale3d(1.02, 1.02, 1.02)`;
             });
-            card.addEventListener('mouseleave', () => { card.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)`; card.style.transition = 'transform 0.5s ease'; });
+            card.addEventListener('mouseleave', () => { 
+                card.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)`; 
+                card.style.transition = 'transform 0.5s cubic-bezier(0.16, 1, 0.3, 1)'; 
+            });
             card.addEventListener('mouseenter', () => { card.style.transition = 'none'; });
         });
 
-        // Modal Logic
+        // --- 4. Modal Logic ---
         const modal = document.getElementById('myModal'), cards = document.querySelectorAll('.talent-card');
         cards.forEach(card => {
             card.addEventListener('click', () => {
@@ -138,6 +233,126 @@
         });
         document.getElementById('closeBtn').addEventListener('click', () => modal.classList.remove('active'));
         modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('active'); });
+
+        // --- 5. Typewriter Effect ---
+        const phrases = [
+            "I can play many sports, such as football and basketball.",
+            "Music is my passion, playing in a band.",
+            "Coding and learning new tech quickly."
+        ];
+        let phraseIndex = 0; let letterIndex = 0;
+        let currentText = ''; let isDeleting = false;
+        const typeElement = document.getElementById('typewriter');
+
+        function type() {
+            const fullText = phrases[phraseIndex];
+            
+            if (isDeleting) {
+                currentText = fullText.substring(0, letterIndex - 1);
+                letterIndex--;
+            } else {
+                currentText = fullText.substring(0, letterIndex + 1);
+                letterIndex++;
+            }
+            
+            typeElement.textContent = currentText;
+            
+            let typeSpeed = 50; 
+            if (isDeleting) typeSpeed /= 2; 
+            
+            if (!isDeleting && currentText === fullText) {
+                typeSpeed = 2500; 
+                isDeleting = true;
+            } else if (isDeleting && currentText === '') {
+                isDeleting = false;
+                phraseIndex = (phraseIndex + 1) % phrases.length;
+                typeSpeed = 500; 
+            }
+            setTimeout(type, typeSpeed);
+        }
+        document.addEventListener("DOMContentLoaded", () => { setTimeout(type, 1000); });
+
+        // --- 6. Interactive Particle Background (Canvas) ---
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        let particlesArray;
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        let mouse = { x: null, y: null, radius: 150 }
+        window.addEventListener('mousemove', function(event) { mouse.x = event.x; mouse.y = event.y; });
+        window.addEventListener('mouseout', function() { mouse.x = undefined; mouse.y = undefined; });
+
+        class Particle {
+            constructor(x, y, directionX, directionY, size, color) {
+                this.x = x; this.y = y; this.directionX = directionX; this.directionY = directionY; this.size = size; this.color = color;
+            }
+            draw() {
+                ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2, false);
+                ctx.fillStyle = '#00d084'; ctx.fill();
+            }
+            update() {
+                if (this.x > canvas.width || this.x < 0) this.directionX = -this.directionX;
+                if (this.y > canvas.height || this.y < 0) this.directionY = -this.directionY;
+                this.x += this.directionX; this.y += this.directionY;
+                this.draw();
+            }
+        }
+
+        function initParticles() {
+            particlesArray = [];
+            let numberOfParticles = (canvas.height * canvas.width) / 9000;
+            for (let i = 0; i < numberOfParticles; i++) {
+                let size = (Math.random() * 2) + 1;
+                let x = (Math.random() * ((innerWidth - size * 2) - (size * 2)) + size * 2);
+                let y = (Math.random() * ((innerHeight - size * 2) - (size * 2)) + size * 2);
+                let directionX = (Math.random() * 1) - 0.5;
+                let directionY = (Math.random() * 1) - 0.5;
+                particlesArray.push(new Particle(x, y, directionX, directionY, size, '#00d084'));
+            }
+        }
+
+        function connectParticles() {
+            let opacityValue = 1;
+            for (let a = 0; a < particlesArray.length; a++) {
+                for (let b = a; b < particlesArray.length; b++) {
+                    let distance = ((particlesArray[a].x - particlesArray[b].x) * (particlesArray[a].x - particlesArray[b].x)) + ((particlesArray[a].y - particlesArray[b].y) * (particlesArray[a].y - particlesArray[b].y));
+                    if (distance < (canvas.width / 7) * (canvas.height / 7)) {
+                        opacityValue = 1 - (distance / 20000);
+                        ctx.strokeStyle = 'rgba(0, 208, 132,' + opacityValue + ')';
+                        ctx.lineWidth = 1;
+                        ctx.beginPath();
+                        ctx.moveTo(particlesArray[a].x, particlesArray[a].y);
+                        ctx.lineTo(particlesArray[b].x, particlesArray[b].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+            if(mouse.x != undefined) {
+                for (let i = 0; i < particlesArray.length; i++) {
+                    let distanceToMouse = Math.sqrt(Math.pow(particlesArray[i].x - mouse.x, 2) + Math.pow(particlesArray[i].y - mouse.y, 2));
+                    if(distanceToMouse < mouse.radius) {
+                        ctx.strokeStyle = `rgba(0, 208, 132, ${1 - distanceToMouse/mouse.radius})`;
+                        ctx.lineWidth = 2;
+                        ctx.beginPath();
+                        ctx.moveTo(particlesArray[i].x, particlesArray[i].y);
+                        ctx.lineTo(mouse.x, mouse.y);
+                        ctx.stroke();
+                    }
+                }
+            }
+        }
+
+        function animateParticles() {
+            requestAnimationFrame(animateParticles);
+            ctx.clearRect(0, 0, innerWidth, innerHeight);
+            for (let i = 0; i < particlesArray.length; i++) { particlesArray[i].update(); }
+            connectParticles();
+        }
+
+        window.addEventListener('resize', function() { canvas.width = innerWidth; canvas.height = innerHeight; initParticles(); });
+        initParticles(); animateParticles();
     </script>
 </body>
 </html>

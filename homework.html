@@ -3,128 +3,358 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Portfolio | HomeWork</title>
-    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <title>My Portfolio | Video Assignments</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
     <style>
-        /* GLOBAL STYLES */
-        :root { --bg-main: #050505; --box-bg: rgba(20, 20, 20, 0.4); --box-border: rgba(255, 255, 255, 0.08); --text-primary: #ffffff; --text-secondary: #a1a1aa; --accent-glow: #10b981; }
+        /* ================= 1. THEME & VARIABLES ================= */
+        :root {
+            --bg-color: #030508;        
+            --nav-bg: rgba(17, 21, 28, 0.85); 
+            --nav-border: rgba(30, 36, 48, 0.8);      
+            --card-bg: rgba(17, 21, 28, 0.6);         
+            --text-main: #ffffff;       
+            --text-muted: #8b949e;      
+            --accent-green: #00d084;    
+            --accent-glow: rgba(0, 208, 132, 0.6); 
+        }
+
+        /* ================= 2. GLOBAL STYLES ================= */
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Kanit', sans-serif; cursor: none; }
-        body { background-color: var(--bg-main); color: var(--text-primary); min-height: 100vh; overflow-x: hidden; }
-        ::-webkit-scrollbar { width: 8px; } ::-webkit-scrollbar-thumb { background: var(--accent-glow); border-radius: 4px; }
-        .cursor-dot { width: 8px; height: 8px; background-color: var(--accent-glow); border-radius: 50%; position: fixed; transform: translate(-50%, -50%); z-index: 9999; pointer-events: none; }
-        .cursor-outline { width: 40px; height: 40px; border: 2px solid rgba(16, 185, 129, 0.5); border-radius: 50%; position: fixed; transform: translate(-50%, -50%); z-index: 9998; pointer-events: none; transition: width 0.2s, height 0.2s, background-color 0.2s; }
-        .aura-bg { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: -1; background: radial-gradient(circle at 15% 50%, rgba(16, 185, 129, 0.15), transparent 25%), radial-gradient(circle at 85% 30%, rgba(59, 130, 246, 0.15), transparent 25%); filter: blur(60px); animation: auraMove 10s infinite alternate; }
-        @keyframes auraMove { 0% { transform: scale(1); } 100% { transform: scale(1.1) translate(20px, -20px); } }
-        nav { position: fixed; top: 30px; left: 50%; transform: translateX(-50%); background: rgba(15, 15, 15, 0.6); backdrop-filter: blur(15px); padding: 12px 30px; border-radius: 50px; border: 1px solid var(--box-border); display: flex; gap: 30px; z-index: 1000; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
-        nav a { color: var(--text-secondary); text-decoration: none; font-size: 1rem; font-weight: 500; transition: 0.3s; position: relative; padding: 5px 10px; }
-        nav a:hover, nav a.active { color: var(--text-primary); }
-        nav a.active::after { content: ''; position: absolute; bottom: -5px; left: 50%; transform: translateX(-50%); width: 20px; height: 4px; background-color: var(--accent-glow); border-radius: 10px; box-shadow: 0 0 10px var(--accent-glow); }
-        .page-content { animation: fadeInScale 1s cubic-bezier(0.16, 1, 0.3, 1) forwards; opacity: 0; transform: translateY(30px); }
+        body { background-color: var(--bg-color); color: var(--text-main); min-height: 100vh; overflow-x: hidden; }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-color); }
+        ::-webkit-scrollbar-thumb { background: #1e2430; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--accent-green); }
+
+        /* ================= 3. CUSTOM CURSOR ================= */
+        .cursor-dot, .cursor-outline { position: fixed; top: 0; left: 0; transform: translate(-50%, -50%); border-radius: 50%; z-index: 9999; pointer-events: none; }
+        .cursor-dot { width: 6px; height: 6px; background-color: var(--accent-green); box-shadow: 0 0 10px var(--accent-green); }
+        .cursor-outline { width: 40px; height: 40px; border: 1px solid rgba(0, 208, 132, 0.5); transition: width 0.2s, height 0.2s, background-color 0.2s, border-color 0.2s; }
+
+        /* ================= 4. ANIMATED BACKGROUND (CANVAS) ================= */
+        #bg-canvas { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: -2; opacity: 0.4; }
+        .ambient-glow { position: fixed; top: 0; left: 50%; width: 100vw; height: 100vh; transform: translateX(-50%); background: radial-gradient(circle at 50% 10%, rgba(0, 208, 132, 0.08) 0%, transparent 60%); z-index: -1; pointer-events: none; }
+
+        /* ================= 5. NAVBAR ================= */
+        .navbar-container { display: flex; justify-content: center; padding-top: 30px; position: fixed; width: 100%; top: 0; z-index: 1000; animation: slideDown 1s cubic-bezier(0.16, 1, 0.3, 1); }
+        .navbar { background-color: var(--nav-bg); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,0.05); border-radius: 50px; padding: 14px 45px; display: flex; gap: 40px; box-shadow: 0 15px 40px rgba(0,0,0,0.6); }
+        .nav-link { color: var(--text-muted); text-decoration: none; font-size: 0.95rem; font-weight: 600; position: relative; padding: 5px 0; transition: color 0.3s ease; letter-spacing: 0.5px; }
+        .nav-link::before { content: ''; position: absolute; bottom: -6px; left: 50%; transform: translateX(-50%) scaleX(0); width: 20px; height: 3px; background-color: rgba(0, 208, 132, 0.4); border-radius: 5px; transition: transform 0.3s ease; }
+        .nav-link:hover::before { transform: translateX(-50%) scaleX(1); }
+        .nav-link:hover { color: rgba(255,255,255,0.9); }
+        .nav-link.active { color: var(--text-main); font-weight: 700; }
+        .nav-link.active::before { display: none; }
+        .nav-link.active::after { content: ''; position: absolute; bottom: -6px; left: 50%; transform: translateX(-50%); width: 22px; height: 3px; background-color: var(--accent-green); border-radius: 5px; box-shadow: 0 0 12px var(--accent-green); }
+
+        /* ================= 6. HEADER & CONTENT ================= */
+        .page-content { animation: fadeInScale 1s cubic-bezier(0.16, 1, 0.3, 1) forwards; opacity: 0; transform: translateY(30px); position: relative; z-index: 10; }
         @keyframes fadeInScale { to { opacity: 1; transform: translateY(0); } }
-
-        /* HOMEWORK STYLES */
-        header { margin-top: 130px; text-align: center; padding: 20px; }
-        header h1 { font-size: 3.5rem; font-weight: 800; }
-        header h1 span { color: var(--accent-glow); text-shadow: 0 0 20px rgba(16,185,129,0.4); }
-
-        .filter-container { display: flex; justify-content: center; gap: 15px; margin: 30px 0 50px; flex-wrap: wrap; }
-        .filter-btn { background: rgba(255,255,255,0.05); color: var(--text-secondary); border: 1px solid var(--box-border); padding: 10px 25px; border-radius: 30px; font-size: 1rem; font-weight: 500; transition: 0.3s; backdrop-filter: blur(5px); }
-        .filter-btn:hover, .filter-btn.active { background: rgba(16, 185, 129, 0.2); color: var(--accent-glow); border-color: var(--accent-glow); box-shadow: 0 0 15px rgba(16,185,129,0.3); }
-
-        .hw-grid { max-width: 1200px; margin: 0 auto 100px; padding: 0 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 30px; }
-        .hw-card { background: var(--box-bg); backdrop-filter: blur(16px); border: 1px solid var(--box-border); border-radius: 20px; padding: 30px; position: relative; overflow: hidden; transform-style: preserve-3d; transition: 0.4s; display: block; }
-        .hw-card:hover { border-color: rgba(16, 185, 129, 0.5); box-shadow: 0 15px 40px rgba(0,0,0,0.4); }
         
-        .hw-category { position: absolute; top: 20px; right: 20px; background: rgba(16, 185, 129, 0.15); color: var(--accent-glow); padding: 6px 14px; border-radius: 20px; font-size: 0.8rem; font-weight: 600; border: 1px solid rgba(16,185,129,0.3);}
-        .hw-card h3 { font-size: 1.6rem; margin-bottom: 10px; margin-top: 10px;}
-        .task-desc { color: var(--accent-glow); font-size: 0.95rem; margin-bottom: 20px; font-style: italic; }
+        header { margin-top: 150px; text-align: center; padding: 20px; }
+        header h1 { font-size: 4rem; font-weight: 800; letter-spacing: -1px; text-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        header h1 span { color: var(--accent-green); text-shadow: 0 0 20px var(--accent-glow); }
         
-        .hw-details { background: rgba(0,0,0,0.3); padding: 20px; border-radius: 12px; color: var(--text-secondary); font-size: 0.95rem; line-height: 1.6; border: 1px solid rgba(255,255,255,0.03);}
-        .hw-details ul { margin-left: 20px; margin-top: 10px; margin-bottom: 15px; }
+        .typewriter-container { height: 30px; margin-top: 15px; }
+        .typewriter-text { color: var(--accent-green); font-family: 'Fira Code', monospace; font-size: 1.2rem; border-right: 2px solid var(--accent-green); padding-right: 5px; animation: blinkCursor 0.7s infinite normal; }
+        @keyframes blinkCursor { 50% { border-color: transparent; } }
+
+        /* ================= 7. FILTER BUTTONS ================= */
+        .filter-container { display: flex; justify-content: center; gap: 15px; margin: 40px 0 50px; flex-wrap: wrap; }
+        .filter-btn { background: rgba(255,255,255,0.05); color: var(--text-muted); border: 1px solid var(--nav-border); padding: 10px 25px; border-radius: 30px; font-size: 1rem; font-weight: 500; transition: 0.3s; backdrop-filter: blur(5px); }
+        .filter-btn:hover, .filter-btn.active { background: rgba(0, 208, 132, 0.15); color: var(--accent-green); border-color: var(--accent-green); box-shadow: 0 0 15px rgba(0, 208, 132, 0.3); }
+
+        /* ================= 8. VIDEO CARDS GRID ================= */
+        .hw-grid { max-width: 1200px; margin: 0 auto 100px; padding: 0 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 30px; perspective: 1000px; }
+        .hw-card { background: var(--card-bg); backdrop-filter: blur(16px); border: 1px solid var(--nav-border); border-radius: 20px; padding: 30px; position: relative; overflow: hidden; transform-style: preserve-3d; transition: border-color 0.4s, box-shadow 0.4s; display: block; box-shadow: 0 15px 30px rgba(0,0,0,0.4); }
+        .hw-card:hover { border-color: rgba(0, 208, 132, 0.5); box-shadow: 0 20px 40px rgba(0,0,0,0.6); }
+        
+        .hw-category { position: absolute; top: 20px; right: 20px; background: rgba(0, 208, 132, 0.15); color: var(--accent-green); padding: 6px 14px; border-radius: 20px; font-size: 0.8rem; font-weight: 600; border: 1px solid rgba(0, 208, 132, 0.3); z-index: 10; font-family: 'Fira Code', monospace;}
+        .hw-card h3 { font-size: 1.6rem; margin-bottom: 10px; margin-top: 10px; transform: translateZ(20px);}
+        .task-desc { color: var(--text-muted); font-size: 0.95rem; margin-bottom: 20px; font-style: italic; transform: translateZ(20px);}
+        
+        .video-container { width: 100%; border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,0.05); background: #000; position: relative; z-index: 5; transform: translateZ(30px); box-shadow: 0 10px 20px rgba(0,0,0,0.5);}
+        .video-container video, .video-container iframe { width: 100%; aspect-ratio: 16/9; display: block; border: none; cursor: pointer; }
 
         @keyframes popIn { 0% { transform: scale(0.9); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
         .hw-card.show { animation: popIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; display: block; }
         .hw-card.hide { display: none; }
+
+        @keyframes slideDown { from { opacity: 0; transform: translateY(-50px); } to { opacity: 1; transform: translateY(0); } }
+        
+        @media (max-width: 768px) {
+            header h1 { font-size: 2.8rem; }
+            .navbar { padding: 10px 20px; gap: 15px; }
+            .nav-link { font-size: 0.8rem; }
+        }
     </style>
 </head>
 <body>
+
+    <canvas id="bg-canvas"></canvas>
+    <div class="ambient-glow"></div>
+
     <div class="cursor-dot" id="cursor-dot"></div>
     <div class="cursor-outline" id="cursor-outline"></div>
-    <div class="aura-bg"></div>
 
-    <nav>
-        <a href="index.html">หน้าแรก</a>
-        <a href="talent.html">Talent</a>
-        <a href="activity.html">Activity</a>
-        <a href="homework.html" class="active">HomeWork</a>
-    </nav>
+    <div class="navbar-container">
+        <nav class="navbar">
+            <a href="index.html" class="nav-link interactive-item">About Me</a>
+            <a href="talent.html" class="nav-link interactive-item">Talent</a>
+            <a href="activity.html" class="nav-link interactive-item">Activity</a>
+            <a href="homework.html" class="nav-link active interactive-item">HomeWork</a>
+        </nav>
+    </div>
 
     <div class="page-content">
         <header>
-            <h1>My <span>Assignments</span></h1>
+            <h1>My <span>Videos</span></h1>
+            <div class="typewriter-container">
+                <span class="typewriter-text" id="typewriter"></span>
+            </div>
+            
             <div class="filter-container">
-                <button class="filter-btn active hover-target" data-filter="all">All</button>
-                <button class="filter-btn hover-target" data-filter="english">English</button>
-                <button class="filter-btn hover-target" data-filter="programming">Programming</button>
+                <button class="filter-btn active interactive-item" data-filter="all">All</button>
+                <button class="filter-btn interactive-item" data-filter="vlog">Vlogs</button>
+                <button class="filter-btn interactive-item" data-filter="project">Projects</button>
             </div>
         </header>
 
         <div class="hw-grid">
-            <div class="hw-card tilt-card" data-category="english">
-                <span class="hw-category">English</span>
-                <h3>Corsair Flash Survivor GT</h3>
-                <p class="task-desc">"Read these product descriptions and make sentences using comparatives."</p>
-                <div class="hw-details">
-                    <strong>Product Specs:</strong>
-                    <ul>
-                        <li>Capacity: 8GB</li>
-                        <li>Read at 34MB/s | Write at 28MB/s</li>
-                        <li>Size: 3.25" x 0.75" (Aluminium)</li>
-                    </ul>
-                    <strong>My Sentences:</strong><br>
-                    1. The Corsair Flash Survivor GT is <em>more durable</em> than a standard plastic flash drive.<br>
-                    2. It reads data <em>faster than</em> it writes data.
+            
+            <div class="hw-card tilt-card interactive-item" data-category="vlog">
+                <span class="hw-category">Vlogs</span>
+                <h3>Watch Homework Video 1</h3>
+                <p class="task-desc">"Homework Assignment 1"</p>
+                <div class="video-container">
+                    <video controls poster="https://via.placeholder.com/640x360/11151c/00d084?text=Video+Thumbnail">
+                        <source src="5555.mp4" type="video/mp4">
+                        เบราว์เซอร์ของคุณไม่รองรับการเล่นวิดีโอ
+                    </video>
                 </div>
             </div>
 
-            <div class="hw-card tilt-card" data-category="programming">
-                <span class="hw-category">Programming</span>
-                <h3>Portfolio Website</h3>
-                <p class="task-desc">"Create a responsive personal portfolio using HTML, CSS, and JS."</p>
-                <div class="hw-details">
-                    <strong>Project Details:</strong><br>
-                    การสร้างเว็บไซต์แนะนำตัวสไตล์ Glassmorphism & Bento Grid พร้อมระบบ Animated Aura Background และ Custom Cursor โดยใช้ HTML, CSS และ Vanilla JavaScript
+            <div class="hw-card tilt-card interactive-item" data-category="project">
+                <span class="hw-category">Projects</span>
+                <h3>Watch Homework Video 2</h3>
+                <p class="task-desc">"Homework Assignment 2"</p>
+                <div class="video-container">
+                    <video controls poster="https://via.placeholder.com/640x360/11151c/00d084?text=Video+Thumbnail">
+                        <source src="5555.mp4" type="video/mp4">
+                        เบราว์เซอร์ของคุณไม่รองรับการเล่นวิดีโอ
+                    </video> 
                 </div>
             </div>
+
         </div>
     </div>
 
     <script>
-        // Cursor & Tilt
-        const cursorDot = document.getElementById("cursor-dot"), cursorOutline = document.getElementById("cursor-outline");
-        window.addEventListener("mousemove", (e) => { cursorDot.style.left = `${e.clientX}px`; cursorDot.style.top = `${e.clientY}px`; cursorOutline.animate({ left: `${e.clientX}px`, top: `${e.clientY}px` }, { duration: 500, fill: "forwards" }); });
-        document.querySelectorAll('a, .hover-target, .tilt-card').forEach(el => { el.addEventListener('mouseenter', () => { cursorOutline.style.width = '60px'; cursorOutline.style.height = '60px'; cursorOutline.style.backgroundColor = 'rgba(16, 185, 129, 0.1)'; }); el.addEventListener('mouseleave', () => { cursorOutline.style.width = '40px'; cursorOutline.style.height = '40px'; cursorOutline.style.backgroundColor = 'transparent'; }); });
+        // --- 1. Audio System ---
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        
+        function playTone(frequency, type, duration, vol) {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const oscillator = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            
+            oscillator.type = type; 
+            oscillator.frequency.setValueAtTime(frequency, audioCtx.currentTime);
+            
+            gainNode.gain.setValueAtTime(vol, audioCtx.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            
+            oscillator.start();
+            oscillator.stop(audioCtx.currentTime + duration);
+        }
+
+        function playHoverSound() { playTone(600, 'sine', 0.1, 0.03); } 
+        function playClickSound() { playTone(1200, 'square', 0.15, 0.08); playTone(800, 'sine', 0.2, 0.08); }
+
+        // ผูกเสียงเข้ากับปุ่ม Filter, Navbar และ Card
+        const interactiveElements = document.querySelectorAll('a, button, .interactive-item');
+        interactiveElements.forEach(el => {
+            el.addEventListener('mouseenter', playHoverSound);
+            el.addEventListener('click', playClickSound);
+        });
+
+        // --- 2. Custom Cursor Logic ---
+        const cursorDot = document.getElementById("cursor-dot");
+        const cursorOutline = document.getElementById("cursor-outline");
+        
+        window.addEventListener("mousemove", (e) => {
+            const posX = e.clientX; const posY = e.clientY;
+            cursorDot.style.left = `${posX}px`; cursorDot.style.top = `${posY}px`;
+            cursorOutline.animate({ left: `${posX}px`, top: `${posY}px` }, { duration: 150, fill: "forwards" });
+        });
+
+        interactiveElements.forEach(el => {
+            el.addEventListener('mouseenter', () => {
+                cursorOutline.style.width = '60px'; 
+                cursorOutline.style.height = '60px';
+                cursorOutline.style.backgroundColor = 'rgba(0, 208, 132, 0.1)';
+                cursorOutline.style.borderColor = 'rgba(0, 208, 132, 0.8)';
+            });
+            el.addEventListener('mouseleave', () => {
+                cursorOutline.style.width = '40px'; 
+                cursorOutline.style.height = '40px';
+                cursorOutline.style.backgroundColor = 'transparent';
+                cursorOutline.style.borderColor = 'rgba(0, 208, 132, 0.5)';
+            });
+        });
+
+        // --- 3. 3D Tilt Effect ---
         document.querySelectorAll('.tilt-card').forEach(card => {
             card.addEventListener('mousemove', e => {
                 const rect = card.getBoundingClientRect(), x = e.clientX - rect.left, y = e.clientY - rect.top;
                 card.style.transform = `perspective(1000px) rotateX(${((y - rect.height / 2) / (rect.height / 2)) * -5}deg) rotateY(${((x - rect.width / 2) / (rect.width / 2)) * 5}deg) scale3d(1.02, 1.02, 1.02)`;
             });
-            card.addEventListener('mouseleave', () => { card.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)`; card.style.transition = 'transform 0.5s ease'; });
+            card.addEventListener('mouseleave', () => { 
+                card.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)`; 
+                card.style.transition = 'transform 0.5s cubic-bezier(0.16, 1, 0.3, 1)'; 
+            });
             card.addEventListener('mouseenter', () => { card.style.transition = 'none'; });
         });
 
-        // Filter Logic
+        // --- 4. Filter Logic ---
         const filterBtns = document.querySelectorAll('.filter-btn'), cards = document.querySelectorAll('.hw-card');
         filterBtns.forEach(btn => {
             btn.addEventListener('click', () => {
                 filterBtns.forEach(b => b.classList.remove('active')); btn.classList.add('active');
                 const val = btn.getAttribute('data-filter');
                 cards.forEach(card => {
-                    if (val === 'all' || card.getAttribute('data-category') === val) { card.classList.remove('hide'); card.classList.add('show'); } 
-                    else { card.classList.remove('show'); card.classList.add('hide'); }
+                    if (val === 'all' || card.getAttribute('data-category') === val) { 
+                        card.classList.remove('hide'); 
+                        card.classList.add('show'); 
+                    } else { 
+                        card.classList.remove('show'); 
+                        card.classList.add('hide'); 
+                    }
                 });
             });
         });
+
+        // --- 5. Typewriter Effect ---
+        const phrases = [
+            "Showcasing my video projects.",
+            "Vlogs, assignments, and creations.",
+            "Press play to explore."
+        ];
+        let phraseIndex = 0; let letterIndex = 0;
+        let currentText = ''; let isDeleting = false;
+        const typeElement = document.getElementById('typewriter');
+
+        function type() {
+            const fullText = phrases[phraseIndex];
+            
+            if (isDeleting) {
+                currentText = fullText.substring(0, letterIndex - 1);
+                letterIndex--;
+            } else {
+                currentText = fullText.substring(0, letterIndex + 1);
+                letterIndex++;
+            }
+            
+            typeElement.textContent = currentText;
+            
+            let typeSpeed = 50; 
+            if (isDeleting) typeSpeed /= 2; 
+            
+            if (!isDeleting && currentText === fullText) {
+                typeSpeed = 2500; 
+                isDeleting = true;
+            } else if (isDeleting && currentText === '') {
+                isDeleting = false;
+                phraseIndex = (phraseIndex + 1) % phrases.length;
+                typeSpeed = 500; 
+            }
+            setTimeout(type, typeSpeed);
+        }
+        document.addEventListener("DOMContentLoaded", () => { setTimeout(type, 1000); });
+
+        // --- 6. Interactive Particle Background (Canvas) ---
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        let particlesArray;
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        let mouse = { x: null, y: null, radius: 150 }
+        window.addEventListener('mousemove', function(event) { mouse.x = event.x; mouse.y = event.y; });
+        window.addEventListener('mouseout', function() { mouse.x = undefined; mouse.y = undefined; });
+
+        class Particle {
+            constructor(x, y, directionX, directionY, size, color) {
+                this.x = x; this.y = y; this.directionX = directionX; this.directionY = directionY; this.size = size; this.color = color;
+            }
+            draw() {
+                ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2, false);
+                ctx.fillStyle = '#00d084'; ctx.fill();
+            }
+            update() {
+                if (this.x > canvas.width || this.x < 0) this.directionX = -this.directionX;
+                if (this.y > canvas.height || this.y < 0) this.directionY = -this.directionY;
+                this.x += this.directionX; this.y += this.directionY;
+                this.draw();
+            }
+        }
+
+        function initParticles() {
+            particlesArray = [];
+            let numberOfParticles = (canvas.height * canvas.width) / 9000;
+            for (let i = 0; i < numberOfParticles; i++) {
+                let size = (Math.random() * 2) + 1;
+                let x = (Math.random() * ((innerWidth - size * 2) - (size * 2)) + size * 2);
+                let y = (Math.random() * ((innerHeight - size * 2) - (size * 2)) + size * 2);
+                let directionX = (Math.random() * 1) - 0.5;
+                let directionY = (Math.random() * 1) - 0.5;
+                particlesArray.push(new Particle(x, y, directionX, directionY, size, '#00d084'));
+            }
+        }
+
+        function connectParticles() {
+            let opacityValue = 1;
+            for (let a = 0; a < particlesArray.length; a++) {
+                for (let b = a; b < particlesArray.length; b++) {
+                    let distance = ((particlesArray[a].x - particlesArray[b].x) * (particlesArray[a].x - particlesArray[b].x)) + ((particlesArray[a].y - particlesArray[b].y) * (particlesArray[a].y - particlesArray[b].y));
+                    if (distance < (canvas.width / 7) * (canvas.height / 7)) {
+                        opacityValue = 1 - (distance / 20000);
+                        ctx.strokeStyle = 'rgba(0, 208, 132,' + opacityValue + ')';
+                        ctx.lineWidth = 1;
+                        ctx.beginPath();
+                        ctx.moveTo(particlesArray[a].x, particlesArray[a].y);
+                        ctx.lineTo(particlesArray[b].x, particlesArray[b].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+            if(mouse.x != undefined) {
+                for (let i = 0; i < particlesArray.length; i++) {
+                    let distanceToMouse = Math.sqrt(Math.pow(particlesArray[i].x - mouse.x, 2) + Math.pow(particlesArray[i].y - mouse.y, 2));
+                    if(distanceToMouse < mouse.radius) {
+                        ctx.strokeStyle = `rgba(0, 208, 132, ${1 - distanceToMouse/mouse.radius})`;
+                        ctx.lineWidth = 2;
+                        ctx.beginPath();
+                        ctx.moveTo(particlesArray[i].x, particlesArray[i].y);
+                        ctx.lineTo(mouse.x, mouse.y);
+                        ctx.stroke();
+                    }
+                }
+            }
+        }
+
+        function animateParticles() {
+            requestAnimationFrame(animateParticles);
+            ctx.clearRect(0, 0, innerWidth, innerHeight);
+            for (let i = 0; i < particlesArray.length; i++) { particlesArray[i].update(); }
+            connectParticles();
+        }
+
+        window.addEventListener('resize', function() { canvas.width = innerWidth; canvas.height = innerHeight; initParticles(); });
+        initParticles(); animateParticles();
     </script>
 </body>
 </html>
